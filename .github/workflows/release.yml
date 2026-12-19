@@ -33,6 +33,11 @@ jobs:
           # ${NODE_AUTH_TOKEN} placeholder, and trusted publishing must run
           # without a token. The default registry is registry.npmjs.org.
 
+      - uses: pnpm/action-setup@v5
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Tag matches package.json
         run: |
           version="$(node -p "require('./package.json').version")"

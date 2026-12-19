@@ -4,6 +4,7 @@
   "description": "Supabase plugin for DeepSeek Harness: Supabase's hosted MCP server with OAuth sign-in, plus the official Supabase and Postgres best-practices skills.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@11.7.0",
   "main": "src/index.js",
   "icon": "./icon.svg",
   "exports": {
