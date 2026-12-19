@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.0 — 2026-12-19
+
+### Added
+
+- Supabase's hosted MCP server (`https://mcp.supabase.com/mcp`) registered
+  through DSH's shared MCP manager, with OAuth sign-in through dynamic client
+  registration and no personal access token required.
+- The **Supabase account** section on the plugin page: **Connect Supabase**,
+  **Authorize again**, **Sign out**, and retry.
+- Bundled official `supabase` and `supabase-postgres-best-practices` skills,
+  pinned to `supabase/agent-skills` commit `c9be0e9` (0.1.9), MIT licensed.
+- **Configure Supabase** settings form for `projectRef`, `readOnly`, `features`,
+  `toolLoading`, and `skills`, with staged **Save**, **Discard changes**,
+  host-rejection and transport-error states, conflict detection with
+  **Reload values**, and endpoint-aware reconnect guidance.
+- **Supabase skills** switch, on by default, that adds or removes both bundled
+  skills from the live skill catalog without restarting the MCP server.
+- Model guidance that names the Supabase plugin and points at its Plugins page
+  when the account is not connected.

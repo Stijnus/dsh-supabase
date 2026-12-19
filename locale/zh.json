@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Supabase",
+    "description": "在对话中使用 Supabase 项目、数据库和 Edge Functions，并附带 Supabase 官方的 agent skills。在此插件的页面中连接你的 Supabase 账号。"
+  }
+}

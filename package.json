@@ -1,0 +1,85 @@
+{
+  "name": "@stijnus/dsh-supabase",
+  "version": "0.1.0",
+  "description": "Supabase plugin for DeepSeek Harness: Supabase's hosted MCP server with OAuth sign-in, plus the official Supabase and Postgres best-practices skills.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src/",
+    "client.js",
+    "skills/",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README_zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "supabase",
+    "postgres",
+    "mcp",
+    "oauth",
+    "skills"
+  ],
+  "author": {
+    "name": "Stijnus",
+    "url": "https://github.com/Stijnus"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stijnus/dsh-supabase.git"
+  },
+  "homepage": "https://github.com/Stijnus/dsh-supabase#readme",
+  "bugs": {
+    "url": "https://github.com/Stijnus/dsh-supabase/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    },
+    "catalog": {
+      "summary": {
+        "en": "Connect Supabase: OAuth-backed hosted MCP server, the official Supabase agent skills, and a settings form for project scope, read-only mode, and skills.",
+        "zh": "连接 Supabase：OAuth 登录的托管 MCP 服务器、官方 Supabase 智能体技能，以及可设置项目范围、只读模式和技能开关的设置表单。"
+      },
+      "category": "development"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-test-renderer": "^19.3.1"
+  }
+}
