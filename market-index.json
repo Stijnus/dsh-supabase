@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Stijnus · DSH plugins",
+    "zh": "Stijnus · DSH 插件"
+  },
+  "description": {
+    "en": "Plugins by Stijnus for DeepSeek Harness.",
+    "zh": "Stijnus 的 DeepSeek Harness 插件。"
+  },
+  "metadata": {
+    "categories": {
+      "development": {
+        "title": {
+          "en": "Development",
+          "zh": "开发"
+        }
+      },
+      "skills": {
+        "title": {
+          "en": "Skills",
+          "zh": "技能"
+        }
+      },
+      "ui-experience": {
+        "title": {
+          "en": "UI & Experience",
+          "zh": "界面与体验"
+        }
+      },
+      "models": {
+        "title": {
+          "en": "Models & Providers",
+          "zh": "模型与提供方"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@stijnus/dsh-supabase",
+      "title": {
+        "en": "Supabase",
+        "zh": "Supabase"
+      },
+      "description": {
+        "en": "Connect DeepSeek Harness to Supabase: Supabase's hosted MCP server with OAuth sign-in, the official supabase and supabase-postgres-best-practices skills, and a live settings form for project scope, read-only mode, feature groups, tool loading and skills.",
+        "zh": "把 DeepSeek Harness 连接到 Supabase：OAuth 登录的托管 MCP 服务器、官方 supabase 与 supabase-postgres-best-practices 技能，以及可设置项目范围、只读模式、功能组、工具加载和技能开关的实时设置表单。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-supabase",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-supabase"
+      },
+      "metadata": {
+        "category": "development",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "supabase",
+          "postgres",
+          "rls",
+          "mcp",
+          "oauth",
+          "skills",
+          "database"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797720096,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        }
+      ]
+    }
+  ]
+}
