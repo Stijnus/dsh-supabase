@@ -46,7 +46,7 @@ connected.
 
 ## Demo
 
-![The Configure Supabase settings form in DeepSeek Harness: the Supabase skills switch, project ref, read-only mode, feature groups and tool loading](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png)
+![The Configure Supabase settings form in DeepSeek Harness: the Supabase skills switch, project ref, read-only mode, feature groups and tool loading](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png?v=2)
 
 <sub>The **Configure Supabase** form on the plugin page, shown connected in DeepSeek Harness desktop.</sub>
 

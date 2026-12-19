@@ -34,7 +34,7 @@
 
 ## 演示
 
-![DeepSeek Harness 中的 Configure Supabase 设置表单：Supabase 技能开关、项目 Ref、只读模式、功能组和工具加载](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png)
+![DeepSeek Harness 中的 Configure Supabase 设置表单：Supabase 技能开关、项目 Ref、只读模式、功能组和工具加载](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png?v=2)
 
 <sub>插件页上的 **Configure Supabase** 表单，显示为 DeepSeek Harness 桌面版已连接状态。</sub>
 
