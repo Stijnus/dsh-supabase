@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 — 2026-12-19
+
+### Fixed
+
+- README badges: replaced the flaky npm-license badge with a static MIT badge
+  and refreshed the npm-version badge URL.
+
+### Added
+
+- A screenshot of the **Configure Supabase** settings form in the README and
+  its Chinese translation.
+
 ## 0.1.1 — 2026-12-19
 
 ### Fixed

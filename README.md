@@ -2,9 +2,9 @@
 
 [English](./README.md) · [中文](./README_zh-CN.md)
 
-[![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
+[![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase?style=flat)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
 [![release](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml/badge.svg)](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml)
-[![license](https://img.shields.io/npm/l/@stijnus/dsh-supabase)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-blue)](https://github.com/topics/dsh-plugin)
 
 Connect **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** to
@@ -43,6 +43,12 @@ project scope, read-only mode, feature groups, tool loading and the skills switc
 
 The tools are reachable from every conversation on the Host once an account is
 connected.
+
+## Demo
+
+![The Configure Supabase settings form in DeepSeek Harness: the Supabase skills switch, project ref, read-only mode, feature groups and tool loading](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png)
+
+<sub>The **Configure Supabase** form on the plugin page, shown connected in DeepSeek Harness desktop.</sub>
 
 ## Requirements
 

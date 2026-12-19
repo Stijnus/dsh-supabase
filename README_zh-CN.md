@@ -2,9 +2,9 @@
 
 [English](./README.md) · [中文](./README_zh-CN.md)
 
-[![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
+[![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase?style=flat)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
 [![release](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml/badge.svg)](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml)
-[![license](https://img.shields.io/npm/l/@stijnus/dsh-supabase)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-blue)](https://github.com/topics/dsh-plugin)
 
 把 **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** 连接到
@@ -31,6 +31,12 @@
   如果新端点与已授权 URL 不再匹配，会显示 **Reconnect**。
 
 连接账号后，该 Host 上的所有会话都可以使用这些工具。
+
+## 演示
+
+![DeepSeek Harness 中的 Configure Supabase 设置表单：Supabase 技能开关、项目 Ref、只读模式、功能组和工具加载](https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/docs/settings-form.png)
+
+<sub>插件页上的 **Configure Supabase** 表单，显示为 DeepSeek Harness 桌面版已连接状态。</sub>
 
 ## 环境要求
 
