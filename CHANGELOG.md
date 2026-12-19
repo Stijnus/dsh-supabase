@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-19
+
+### Fixed
+
+- Corrected the README **Usage** link and documented that 0.1.0 was the manual
+  bootstrap release without npm provenance; trusted publishing with OIDC and
+  SLSA provenance covers this and later versions.
+
 ## 0.1.0 — 2026-12-19
 
 ### Added

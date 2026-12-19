@@ -1,6 +1,6 @@
 {
   "name": "@stijnus/dsh-supabase",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Supabase plugin for DeepSeek Harness: Supabase's hosted MCP server with OAuth sign-in, plus the official Supabase and Postgres best-practices skills.",
   "license": "MIT",
   "type": "module",

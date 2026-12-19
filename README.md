@@ -15,7 +15,7 @@ One install adds an OAuth-backed account on the plugin's page in **Plugins**,
 the `mcp__supabase__*` tools, both official skills, and a live settings form for
 project scope, read-only mode, feature groups, tool loading and the skills switch.
 
-**Current release: [latest on npm](https://www.npmjs.com/package/@stijnus/dsh-supabase)** · [Install](#install) · [Usage](#usage) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
+**Current release: [latest on npm](https://www.npmjs.com/package/@stijnus/dsh-supabase)** · [Install](#install) · [Usage](#connect) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
 
 ## What you get
 
@@ -258,6 +258,17 @@ End-to-end checks performed against DSH `0.3.0-rc.4` on macOS:
   `security_invoker` view, an invoker trigger and role-switch tests was applied
   with MCP `execute_sql` and then dropped; cross-user selects, updates, deletes
   and forged inserts were blocked as expected.
+
+### Provenance
+
+0.1.0 was the manual bootstrap release and has no npm provenance attestation.
+Trusted publishing is configured for this repository's `.github/workflows/release.yml`;
+later versions publish from a `v*` tag with npm OIDC and SLSA provenance. Verify
+with:
+
+```sh
+npm view @stijnus/dsh-supabase@<version> dist.attestations
+```
 
 ## Development
 
