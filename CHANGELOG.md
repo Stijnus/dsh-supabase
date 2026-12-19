@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3 — 2026-12-19
+
+### Added
+
+- Model guidance now points Auth admin and email-template questions to the
+  upstream Supabase MCP feature request, discussion #756.
+- README (English and Chinese) explains the Auth admin/email-template limitation,
+  the upstream feature request, and the Dashboard/Management API workaround.
+- Clearer DSH Discover installation steps for the Stijnus suite index and this
+  package's own index.
+
 ## 0.1.2 — 2026-12-19
 
 ### Fixed

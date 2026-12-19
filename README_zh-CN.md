@@ -47,22 +47,24 @@
 
 ## 安装
 
-在应用的插件市场安装，或通过终端：
-
-```sh
-dsh plugin --profile <profile> add @stijnus/dsh-supabase
-```
-
-也可以在 **Plugins → Discover → Index sources** 中添加 Stijnus 套件索引：
+在 DSH 中打开 **Plugins**；如果看不到 **Discover**，先在 **Experimental
+plugins** 中开启 **Custom plugin indexes**。然后进入 **Discover → Add index
+source**，添加 Stijnus 套件索引：
 
 ```
 https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/market-index.json
 ```
 
-本插件自己的索引：
+搜索 **Supabase** 并选择 **Install**。本插件自己的索引只列出它自己：
 
 ```
 https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/market-index.json
+```
+
+或通过终端（需要一个 DSH profile）：
+
+```sh
+dsh plugin --profile <profile> add @stijnus/dsh-supabase
 ```
 
 桌面版也可用 **Plugins → Add plugin** 输入包名。本地源码安装：
@@ -142,7 +144,7 @@ DSH 配置编辑器写入所有暂存修改，并以新值重新注册 Supabase 
 ## 工作原理
 
 - `src/index.js` 通过 `ctx.mcpManager.register('supabase', …)` 注册托管服务器，使用固定 OAuth 凭据键
-  `mcp-client/supabase`，并注册模型命名提示、技能提供者和 **Supabase account** 账号区域。配置字段是
+  `mcp-client/supabase`，并注册模型命名与 Auth 范围提示、技能提供者和 **Supabase account** 账号区域。配置字段是
   `.volatile()`，所以 Plugins 页面表单可以编辑；`loader/volatile-update` 会用新 URL/toolLoading
   重新注册服务器并刷新技能目录。
 - `src/url.js` 根据 `projectRef`、`readOnly`、`features` 生成端点。
@@ -154,6 +156,22 @@ DSH 配置编辑器写入所有暂存修改，并以新值重新注册 Supabase 
 
 插件以标准 DSH bundle（`dsh.bundle.patch`）加浏览器客户端（`dsh.client`）发布，不需要构建步骤：
 Host 端是纯 ESM，`client.js` 是自包含的模块加载器 bundle。
+
+## Auth 管理与邮件模板
+
+官方 Supabase MCP 服务器目前没有 Auth 管理工具：不存在 `auth` 功能组，也不能通过
+Auth Admin / Management API 管理 Auth 用户、Auth 配置或 Auth 邮件模板。邮件模板支持是
+一个**上游功能请求**，跟踪在
+[supabase/mcp 讨论 #756](https://github.com/supabase/mcp/discussions/756)；相关的
+Auth URL 配置请求是 [#751](https://github.com/supabase/mcp/discussions/751)。
+
+在上游提供这些工具之前，请使用 **Supabase Dashboard → Authentication → Email Templates**，
+或使用个人访问令牌（PAT）调用 Management API 的
+`PATCH /v1/projects/{ref}/config/auth`。参见
+[邮件模板指南](https://supabase.com/docs/guides/auth/auth-email-templates)。
+
+对于 2026-06-03 或之后创建的 Free 套餐项目，必须先配置自定义 SMTP 才能修改邮件模板
+（[更新日志](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)）。
 
 ## 隐私与限制
 
@@ -182,6 +200,7 @@ Host 端是纯 ESM，`client.js` 是自包含的模块加载器 bundle。
 | 保存提示 Host 拒绝了更改 | 检查 `projectRef` 是否为 20 位小写字母/数字、功能组是否为逗号分隔的小写名称，以及是否有其他插件占用服务器名 `supabase` 或凭据键 `mcp-client/supabase`。 |
 | `dsh plugin add` 装了旧版本 | 裸 `add` 可能跳过 24 小时内的版本；请固定 npm 页面上的版本。 |
 | 修改 manifest 后没有出现设置表单 | 把插件行关闭再开启一次，让 Host 重新读取 `package.json`，然后刷新 Plugins 页面。 |
+| 没有用于 Auth 管理或邮件模板的工具 | Supabase MCP 尚未提供这些工具，这是上游功能请求：[讨论 #756](https://github.com/supabase/mcp/discussions/756)。目前请使用 Supabase Dashboard 或 Management API。 |
 | OAuth 登录没有打开或无法完成 | 授权需要在运行 DSH 的电脑上的浏览器中完成；headless 或远程 Host 无法运行浏览器回调。 |
 
 ## 验证

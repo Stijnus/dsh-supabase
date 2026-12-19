@@ -18,6 +18,7 @@ function harness(values) {
   const handlers = new Map()
   let providerFactory
   let provider = undefined
+  const promptSections = []
   const ctx = {
     mcpManager: {
       register(name, entry) {
@@ -34,7 +35,7 @@ function harness(values) {
       return () => {}
     },
     systemPrompt: {
-      section() {},
+      section(options) { promptSections.push(options) },
       getSectionOrder() { return 0 },
     },
     skills: {
@@ -55,6 +56,7 @@ function harness(values) {
     registered,
     withdrawn,
     handlers,
+    promptSections,
     get invalidations() { return invalidations },
     get provider() { return provider },
   }
@@ -98,4 +100,16 @@ test('changing toolLoading re-registers the server with the same URL; changing s
   assert.equal(state.registered.length, 3)
   assert.equal(new URL(state.registered[2].entry.url).searchParams.get('project_ref'), 'abcdefghijklmnopqrst')
   assert.equal(new URL(state.registered[2].entry.url).searchParams.get('read_only'), 'true')
+})
+
+test('the agent guidance points Auth admin and email-template requests to the upstream discussion', () => {
+  const values = { projectRef: '', readOnly: false, features: '', toolLoading: 'on-demand', skills: true }
+  const state = harness(values)
+
+  assert.equal(state.promptSections.length, 1)
+  const { text } = state.promptSections[0]
+  assert.match(text, /Auth admin and email-template management are not available in Supabase MCP yet/)
+  assert.match(text, /upstream feature request/)
+  assert.match(text, /https:\/\/github\.com\/supabase\/mcp\/discussions\/756/)
+  assert.match(text, /Do not invent a tool for it/)
 })

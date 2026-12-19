@@ -20,8 +20,10 @@ export const inject = ['mcpManager', 'systemPrompt', 'skills']
 const PACKAGE_NAME = '@stijnus/dsh-supabase'
 const SERVER_NAME = 'supabase'
 const CREDENTIAL_KEY = 'mcp-client/supabase'
+const AUTH_UPSTREAM_DISCUSSION = 'https://github.com/supabase/mcp/discussions/756'
 const GUIDANCE = 'Tools named `mcp__supabase__*` come from the Supabase plugin. In user-facing replies, call it the Supabase plugin (Supabase 插件 in Chinese), not MCP.'
   + ' If no `mcp__supabase__*` tool appears in your tool list, Supabase is not connected yet; ask the user to connect it on the Supabase plugin page in Plugins.'
+  + ` Auth admin and email-template management are not available in Supabase MCP yet; \`auth\` is not a valid feature group. If the user asks for them, say this is an upstream feature request and point them to ${AUTH_UPSTREAM_DISCUSSION}. Do not invent a tool for it; the Supabase Dashboard or the Management API is the workaround.`
 
 /**
  * Supabase MCP scope and tool loading for the managed server entry. Every field

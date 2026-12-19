@@ -60,26 +60,29 @@ connected.
 
 ## Install
 
-From the plugin market in the app, or from a terminal with a DSH profile:
-
-```sh
-dsh plugin --profile <profile> add @stijnus/dsh-supabase
-```
-
-Or add the Stijnus suite index to **Plugins → Discover → Index sources**:
+In DSH: open **Plugins**; if **Discover** is not visible, turn on **Custom
+plugin indexes** under **Experimental plugins**. Then open **Discover → Add
+index source** and paste the Stijnus suite index:
 
 ```
 https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/market-index.json
 ```
 
-This package's own index is also available:
+Search for **Supabase** and choose **Install**. This package's own index lists
+the same plugin with just this one entry:
 
 ```
 https://raw.githubusercontent.com/Stijnus/dsh-supabase/main/market-index.json
 ```
 
-In the Desktop app the same package can be installed with **Plugins → Add
-plugin** and the package name. A local checkout is a `link:` dependency:
+Or install from a terminal with a DSH profile:
+
+```sh
+dsh plugin --profile <profile> add @stijnus/dsh-supabase
+```
+
+The Desktop app can also install it with **Plugins → Add plugin** and the
+package name. A local checkout is a `link:` dependency:
 
 ```sh
 git clone https://github.com/Stijnus/dsh-supabase.git
@@ -180,7 +183,7 @@ reconnect.
 ## How it works
 
 - `src/index.js` registers the hosted server with `ctx.mcpManager.register('supabase', …)`,
-  the fixed OAuth credential key `mcp-client/supabase`, the model naming guidance,
+  the fixed OAuth credential key `mcp-client/supabase`, the model naming and Auth-scope guidance,
   the skill provider and the **Supabase account** section. Its config fields are
   `.volatile()` so the Plugins page form can edit them; `loader/volatile-update`
   re-registers the server with the new URL/tool-loading and refreshes the skill
@@ -199,6 +202,25 @@ reconnect.
 The package ships as a normal DSH bundle (`dsh.bundle.patch`) with a browser
 client (`dsh.client`). It contains no build step: the Host half is plain ESM and
 `client.js` is a self-contained module-loader bundle.
+
+## Auth admin and email templates
+
+The official Supabase MCP server does not expose Auth admin tools: there is no
+`auth` feature group, and it cannot manage Auth users, Auth configuration or
+Auth email templates through the Auth Admin / Management APIs. The
+email-template capability is an **upstream feature request**, tracked in
+[supabase/mcp discussion #756](https://github.com/supabase/mcp/discussions/756);
+the related Auth URL configuration request is
+[#751](https://github.com/supabase/mcp/discussions/751).
+
+Until upstream adds those tools, use **Supabase Dashboard → Authentication →
+Email Templates**, or call the Management API's
+`PATCH /v1/projects/{ref}/config/auth` with a personal access token. See the
+[email templates guide](https://supabase.com/docs/guides/auth/auth-email-templates).
+
+On projects created on or after 2026-06-03, the Free plan requires a custom SMTP
+provider before email templates can be customised
+([changelog](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).
 
 ## Privacy and limits
 
@@ -233,6 +255,7 @@ client (`dsh.client`). It contains no build step: the Host half is plain ESM and
 | Save says the host refused the change | Check `projectRef` is 20 lowercase letters/digits, feature groups are comma-separated lowercase names, and no other plugin uses the server name `supabase` or credential key `mcp-client/supabase`. |
 | `dsh plugin add` installed an older version | A bare `add` can skip versions younger than 24 hours. Pin the exact version from the npm page. |
 | A manifest-only edit did not add the settings form | Turn the plugin row off and on once so the Host reads `package.json` again, then reload the Plugins page. |
+| No tool for Auth admin or email templates | Supabase MCP does not expose these tools yet. It is an upstream feature request: [discussion #756](https://github.com/supabase/mcp/discussions/756). Use the Supabase Dashboard or Management API in the meantime. |
 | OAuth sign-in does not open or complete | Authorization needs a browser on the computer running DSH; a headless or remotely hosted Host cannot run the browser callback. |
 
 ## Verification
