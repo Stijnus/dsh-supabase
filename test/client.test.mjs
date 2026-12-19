@@ -15,7 +15,7 @@ function loadClientDefinition() {
   return definition
 }
 
-test('client module registers the row settings form under the bundle package and row id', () => {
+test('client module registers the row settings form and the plugin page star action', () => {
   const definition = loadClientDefinition()
   assert.equal(definition.id, '@stijnus/dsh-supabase')
 
@@ -32,7 +32,8 @@ test('client module registers the row settings form under the bundle package and
   })
   assert.deepEqual([...plugin.inject].sort(), ['locale', 'slots'])
 
-  let registration
+  const registrations = {}
+  const injections = []
   let localeRegistration
   let effects = 0
   const ctx = {
@@ -49,23 +50,30 @@ test('client module registers the row settings form under the bundle package and
     },
     slots: {
       inject(name, register) {
-        assert.equal(name, 'plugins.row.config')
+        injections.push(name)
         return register()
       },
       register(options, component) {
-        registration = { options, component }
+        registrations[options.name] = { options, component }
         return () => {}
       },
     },
   }
   plugin.apply(ctx)
 
-  assert.equal(effects, 2)
+  assert.equal(effects, 3)
   assert.equal(localeRegistration.namespace, 'supabasePlugin')
   assert.equal(typeof localeRegistration.dictionaries.en.projectRef, 'string')
   assert.equal(typeof localeRegistration.dictionaries.zh.projectRef, 'string')
-  assert.equal(registration.options.name, 'plugins.row.config')
-  assert.equal(registration.options.key, '@stijnus/dsh-supabase#supabase')
-  assert.equal(registration.options.locale, 'supabasePlugin')
-  assert.equal(typeof registration.component, 'function')
+  assert.deepEqual(injections.sort(), ['plugins.detail.actions', 'plugins.row.config'])
+
+  const formRegistration = registrations['plugins.row.config']
+  assert.equal(formRegistration.options.key, '@stijnus/dsh-supabase#supabase')
+  assert.equal(formRegistration.options.locale, 'supabasePlugin')
+  assert.equal(typeof formRegistration.component, 'function')
+
+  const starRegistration = registrations['plugins.detail.actions']
+  assert.equal(starRegistration.options.id, '@stijnus/dsh-supabase#star')
+  assert.equal(starRegistration.options.locale, 'supabasePlugin')
+  assert.equal(typeof starRegistration.component, 'function')
 })

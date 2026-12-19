@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A **Star on GitHub** action in the header of the Supabase plugin and settings
+  pages. It opens the plugin repository in a new tab, with localized English and
+  Chinese copy. On narrow headers it collapses to a 28px star-only button so it
+  never crowds the plugin's built-in controls.
+- A GitHub stars badge and a star link in the English and Chinese READMEs.
+
 ## 0.1.3 — 2026-12-19
 
 ### Added

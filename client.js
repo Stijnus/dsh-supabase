@@ -15,11 +15,14 @@ window.__ModuleLoader__.load({
     const { useEffect, useId, useRef, useState } = React
 
     const NS = 'supabasePlugin'
-    const ROW_KEY = '@stijnus/dsh-supabase#supabase'
+    const PACKAGE_NAME = '@stijnus/dsh-supabase'
+    const ROW_KEY = `${PACKAGE_NAME}#supabase`
     const KEYS = ['projectRef', 'readOnly', 'features', 'toolLoading', 'skills']
     const DEFAULTS = { projectRef: '', readOnly: false, features: '', toolLoading: 'on-demand', skills: true }
     const PROJECT_REF = /^[a-z0-9]{20}$/
     const FEATURE_GROUP = /^[a-z0-9-]+$/
+    /** Repository page where users can give the plugin a GitHub star. */
+    const STAR_URL = 'https://github.com/Stijnus/dsh-supabase'
 
     const en = {
       summary: 'Project scope and tool loading',
@@ -51,6 +54,8 @@ window.__ModuleLoader__.load({
       reloadValues: 'Reload values',
       invalidProjectRef: 'A project ref is 20 lowercase letters and digits.',
       invalidFeatures: 'Use comma-separated group names such as database,docs.',
+      star: 'Star on GitHub',
+      starTitle: 'Star on GitHub — Stijnus/dsh-supabase',
     }
 
     const zh = {
@@ -83,6 +88,8 @@ window.__ModuleLoader__.load({
       reloadValues: '重新加载设置',
       invalidProjectRef: '项目 Ref 是 20 位小写字母和数字。',
       invalidFeatures: '请使用以逗号分隔的功能组名称，例如 database,docs。',
+      star: '在 GitHub 上点星',
+      starTitle: '在 GitHub 上点星 — Stijnus/dsh-supabase',
     }
 
     const STYLE = `
@@ -107,6 +114,13 @@ window.__ModuleLoader__.load({
 .sbx-save { appearance: none; border: 1px solid transparent; border-radius: var(--dsw-radius-md); padding: 5px 14px; font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-3); }
 .sbx-save:disabled { opacity: 0.4; cursor: default; }
 .sbx-save:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.sbx-star-action { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 10px; border: 0.5px solid transparent; border-radius: var(--dsw-radius-sm); background: transparent; box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3)); color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 18px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.sbx-star-action-glyph { color: var(--dsw-alias-state-warn-primary); font-size: 13px; line-height: 1; }
+.sbx-star-action:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+@media (max-width: 767px) {
+  .sbx-star-action { width: 28px; padding: 0; }
+  .sbx-star-action-label { display: none; }
+}
 .sbx-discard { border: none; background: none; padding: 0; font: inherit; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary); cursor: pointer; white-space: nowrap; }
 .sbx-discard:disabled { opacity: 0.4; cursor: default; }
 .sbx-discard:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
@@ -124,6 +138,7 @@ window.__ModuleLoader__.load({
 .sbx-segment:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -2px; }
 @media (hover: hover) {
   .sbx-segment:hover:not(:disabled):not([aria-pressed='true']) { color: var(--dsw-alias-label-primary); }
+  .sbx-star-action:hover { background: var(--dsw-alias-interactive-bg-hover); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sbx-thumb { transition: none; }
@@ -215,6 +230,29 @@ window.__ModuleLoader__.load({
           onChange: (event) => { onChange(event.target.value) },
         }),
         h('p', { id: messageId, className: invalid ? 'sbx-invalid' : 'sbx-hint' }, invalid ? invalidMessage : hint),
+      )
+    }
+
+    /**
+     * Header action on this bundle's and its row's Plugins page. The subject
+     * decides whether this action belongs on the open page.
+     */
+    function SupabaseStarAction({ t, subject }) {
+      const pkg = subject !== null && typeof subject === 'object' ? subject.pkg : undefined
+      if (pkg === undefined || pkg.name !== PACKAGE_NAME) return null
+      return h(React.Fragment, null,
+        h('style', null, STYLE),
+        h('a', {
+          className: 'sbx-star-action',
+          href: STAR_URL,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          title: t('starTitle'),
+          'aria-label': t('starTitle'),
+        },
+          h('span', { className: 'sbx-star-action-glyph', 'aria-hidden': true }, '★'),
+          h('span', { className: 'sbx-star-action-label' }, t('star')),
+        ),
       )
     }
 
@@ -431,6 +469,11 @@ window.__ModuleLoader__.load({
           key: ROW_KEY,
           locale: NS,
         }, SupabaseConfigEntry)), 'supabase: row settings form')
+        ctx.effect(() => ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
+          name: 'plugins.detail.actions',
+          id: '@stijnus/dsh-supabase#star',
+          locale: NS,
+        }, SupabaseStarAction)), 'supabase: star action')
       },
     }
   },

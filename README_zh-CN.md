@@ -3,6 +3,7 @@
 [English](./README.md) · [中文](./README_zh-CN.md)
 
 [![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase?style=flat)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
+[![GitHub stars](https://img.shields.io/github/stars/Stijnus/dsh-supabase?style=flat&logo=github)](https://github.com/Stijnus/dsh-supabase)
 [![release](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml/badge.svg)](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-blue)](https://github.com/topics/dsh-plugin)
@@ -274,6 +275,8 @@ profile patch 可能会保留 `id: supabase` 的 `config` 行；插件不存在�
 | [`dsh-ds-kanban`](https://github.com/Stijnus/dsh-ds-kanban) | 基于会话、目标和子智能体的实时看板。 |
 | [`dsh-local-router`](https://github.com/Stijnus/dsh-local-router) | 本地优先的模型路由：默认走云端，规则匹配时才用本地模型。 |
 | [`dsh-supabase`](https://github.com/Stijnus/dsh-supabase) | Supabase 托管 MCP 服务器、OAuth、官方技能和实时设置表单。 |
+
+<sub>⭐ 如果这个插件帮你省了一步，<a href="https://github.com/Stijnus/dsh-supabase">在 GitHub 上点个星</a>，让更多 DSH 用户发现它。</sub>
 
 ## 许可
 

@@ -36,7 +36,7 @@ function loadSettingsComponent() {
     slots: {
       inject(name, register) { return register() },
       register(options, value) {
-        component = value
+        if (options.name === 'plugins.row.config') component = value
         return () => {}
       },
     },

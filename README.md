@@ -3,6 +3,7 @@
 [English](./README.md) · [中文](./README_zh-CN.md)
 
 [![npm](https://img.shields.io/npm/v/@stijnus/dsh-supabase?style=flat)](https://www.npmjs.com/package/@stijnus/dsh-supabase)
+[![GitHub stars](https://img.shields.io/github/stars/Stijnus/dsh-supabase?style=flat&logo=github)](https://github.com/Stijnus/dsh-supabase)
 [![release](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml/badge.svg)](https://github.com/Stijnus/dsh-supabase/actions/workflows/release.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-blue)](https://github.com/topics/dsh-plugin)
@@ -360,7 +361,7 @@ or from the [Stijnus suite index](https://raw.githubusercontent.com/Stijnus/dsh-
 | [`dsh-local-router`](https://github.com/Stijnus/dsh-local-router) | Local-first provider routing: cloud by default, a local model only when a rule matches. |
 | [`dsh-supabase`](https://github.com/Stijnus/dsh-supabase) | Supabase's hosted MCP server with OAuth, official Supabase skills and a live settings form. |
 
-<sub>⭐ If this saves you a step, a star helps the next DSH user find it.</sub>
+<sub>⭐ If this saves you a step, <a href="https://github.com/Stijnus/dsh-supabase">a star on GitHub helps the next DSH user find it</a>.</sub>
 
 ## License
 
