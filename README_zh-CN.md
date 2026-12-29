@@ -41,7 +41,7 @@
 
 ## 环境要求
 
-- DSH `^0.3.0-rc.4` 的 **Web** 或 **Desktop** 配置（需要 `mcpManager`、`systemPrompt`、`skills` 和
+- DSH `>=0.4.0-rc.1 <0.5.0-0` 的 **Web** 或 **Desktop** 配置（需要 `mcpManager`、`systemPrompt`、`skills` 和
   `settings` 服务）。`headless` 等缺少这些服务的配置无法运行本插件。
 - Supabase 账号和至少一个项目。
 - 运行 DSH 的电脑上的浏览器，用于 OAuth 登录。
@@ -196,7 +196,7 @@ Auth URL 配置请求是 [#751](https://github.com/supabase/mcp/discussions/751)
 | 连接后没有工具 | 账号徽标应为 **Connected**。工具按需加载；按需调用 `mcp__supabase__load_tools` 或让智能体使用 Supabase。 |
 | 保存后显示 **Reconnect** | 新端点与已授权 URL 不再匹配。回到 Supabase 页面选择 **Connect again**；把端点改回之前授权的 URL 会自动恢复。 |
 | **Skills Studio → Installed** 中看不到技能 | 插件提供的技能不是本地文件；请在 **Available → From plugins** 搜索 `supabase`，或在 **Configure Supabase** 确认 **Supabase 技能** 已开启。 |
-| 设置表单一直显示 **Loading settings…** | 确认 DSH 版本至少 `0.3.0-rc.4`、插件行正在运行，且 profile 包含 `settings` 服务。可刷新窗口或把插件行关闭再开启一次。 |
+| 设置表单一直显示 **Loading settings…** | 确认 DSH 版本至少 `0.4.0-rc.1`、插件行正在运行，且 profile 包含 `settings` 服务。可刷新窗口或把插件行关闭再开启一次。 |
 | 保存提示设置在别处已更改 | 另一个写入者修改了同一条目。选择 **Reload values** 后重新应用修改。 |
 | 保存提示 Host 拒绝了更改 | 检查 `projectRef` 是否为 20 位小写字母/数字、功能组是否为逗号分隔的小写名称，以及是否有其他插件占用服务器名 `supabase` 或凭据键 `mcp-client/supabase`。 |
 | `dsh plugin add` 装了旧版本 | 裸 `add` 可能跳过 24 小时内的版本；请固定 npm 页面上的版本。 |

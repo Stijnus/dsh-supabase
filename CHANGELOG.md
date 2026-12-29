@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — 2026-12-29
 
 ### Added
 
@@ -9,6 +9,12 @@
   Chinese copy. On narrow headers it collapses to a 28px star-only button so it
   never crowds the plugin's built-in controls.
 - A GitHub stars badge and a star link in the English and Chinese READMEs.
+
+### Changed
+
+- Support DeepSeek Harness 0.4.0-rc.1: `engines.dsh` now accepts
+  `>=0.4.0-rc.1 <0.5.0-0`. Verified the Host plugin and the Configure form on
+  0.4.0-rc.1.
 
 ## 0.1.3 — 2026-12-19
 

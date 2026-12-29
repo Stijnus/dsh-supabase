@@ -53,7 +53,7 @@ connected.
 
 ## Requirements
 
-- DSH `^0.3.0-rc.4` in the **Web** or **Desktop** composition: the `mcpManager`,
+- DSH `>=0.4.0-rc.1 <0.5.0-0` in the **Web** or **Desktop** composition: the `mcpManager`,
   `systemPrompt`, `skills` and `settings` services. A profile without them, such
   as `headless`, cannot run this plugin.
 - A Supabase account and at least one project.
@@ -251,7 +251,7 @@ provider before email templates can be customised
 | Tools missing after connecting | The account badge should read **Connected**. Tool loading is on demand; call `mcp__supabase__load_tools` for the tool you need or ask the agent to use Supabase. |
 | Badge reads **Reconnect** after saving | The new endpoint no longer matches the authorized URL. Return to the Supabase page and choose **Connect again**. Reverting the endpoint to the previously authorized URL reconnects automatically. |
 | Skills do not appear in **Skills Studio → Installed** | Plugin-provided skills are not files in a local root. Look under **Available → From plugins** (search `supabase`), or check that **Supabase skills** is on in **Configure Supabase**. |
-| Settings form says **Loading settings…** forever | Confirm the DSH version is at least `0.3.0-rc.4`, the row is running, and the profile has the `settings` service. Reload the window or turn the plugin row off and on once. |
+| Settings form says **Loading settings…** forever | Confirm the DSH version is at least `0.4.0-rc.1`, the row is running, and the profile has the `settings` service. Reload the window or turn the plugin row off and on once. |
 | Saving says settings changed elsewhere | Another writer changed the same entry. Choose **Reload values**, then reapply your change. |
 | Save says the host refused the change | Check `projectRef` is 20 lowercase letters/digits, feature groups are comma-separated lowercase names, and no other plugin uses the server name `supabase` or credential key `mcp-client/supabase`. |
 | `dsh plugin add` installed an older version | A bare `add` can skip versions younger than 24 hours. Pin the exact version from the npm page. |
