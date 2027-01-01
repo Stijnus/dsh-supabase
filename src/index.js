@@ -20,6 +20,17 @@ export const name = 'supabase'
 export const inject = ['mcpManager', 'systemPrompt', 'skills', 'connection', 'connection:authentication', 'webServer']
 
 const PACKAGE_JSON = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+/** Read the installed manifest on each request so a linked bump shows at once. */
+function currentVersion() {
+  try {
+    const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+    if (typeof version === 'string' && version !== '') return version
+  } catch {
+    // A missing or unreadable manifest leaves the loaded version.
+  }
+  return PACKAGE_JSON.version
+}
 const PACKAGE_NAME = PACKAGE_JSON.name
 const SERVER_NAME = 'supabase'
 const CREDENTIAL_KEY = 'mcp-client/supabase'
@@ -111,7 +122,7 @@ export function apply(ctx, config) {
   // the native rail only lists releases for registry-installed bundles.
   const versionProbe = createVersionProbe({
     name: PACKAGE_NAME,
-    current: PACKAGE_JSON.version,
+    current: currentVersion,
     repository: REPOSITORY_URL,
   })
   ctx.effect(
@@ -140,7 +151,7 @@ async function serveVersion(ctx, probe, request, response) {
   } catch {
     return respond(response, 200, {
       name: PACKAGE_NAME,
-      current: PACKAGE_JSON.version,
+      current: currentVersion(),
       latest: null,
       status: 'unreachable',
       registry: null,
