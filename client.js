@@ -12,6 +12,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
+    const ReactDOM = require('react-dom')
     const { useEffect, useId, useRef, useState } = React
 
     const NS = 'supabasePlugin'
@@ -23,6 +24,8 @@ window.__ModuleLoader__.load({
     const FEATURE_GROUP = /^[a-z0-9-]+$/
     /** Repository page where users can give the plugin a GitHub star. */
     const STAR_URL = 'https://github.com/Stijnus/dsh-supabase'
+    /** Same-origin host route that reports the latest npm release. */
+    const VERSION_ENDPOINT = '/supabase/version'
 
     const en = {
       summary: 'Project scope and tool loading',
@@ -56,6 +59,25 @@ window.__ModuleLoader__.load({
       invalidFeatures: 'Use comma-separated group names such as database,docs.',
       star: 'Star on GitHub',
       starTitle: 'Star on GitHub — Stijnus/dsh-supabase',
+      versionTitle: 'Version information',
+      versionRailTitle: 'Latest release',
+      versionCheck: 'Check again',
+      versionChecking: 'Checking…',
+      versionUpToDate: 'Up to date',
+      versionAvailable: 'Update available: {version}',
+      versionAhead: 'Ahead of npm',
+      versionAheadDetail: 'This local copy ({current}) is newer than the latest release ({latest}).',
+      versionUnpublished: 'Not published on npm',
+      versionUnpublishedDetail: 'There is no release to compare with this build.',
+      versionUnreachable: 'Couldn’t check for updates',
+      versionUnreachableDetail: 'The npm registry could not be reached. Try again later.',
+      versionUnknown: 'Couldn’t compare versions',
+      versionUnknownDetail: 'Installed {current}, latest {latest}.',
+      versionLastChecked: 'Last checked at {time}',
+      versionCurrent: 'Current version',
+      versionLatest: 'Latest version',
+      versionRelease: 'View release',
+      versionLinkedNote: 'This copy is linked from a local folder. Update its git checkout to pick up a new release.',
     }
 
     const zh = {
@@ -90,6 +112,25 @@ window.__ModuleLoader__.load({
       invalidFeatures: '请使用以逗号分隔的功能组名称，例如 database,docs。',
       star: '在 GitHub 上点星',
       starTitle: '在 GitHub 上点星 — Stijnus/dsh-supabase',
+      versionTitle: '版本信息',
+      versionRailTitle: '最新发布',
+      versionCheck: '重新检查',
+      versionChecking: '正在检查…',
+      versionUpToDate: '已是最新版本',
+      versionAvailable: '有新版本：{version}',
+      versionAhead: '领先于 npm 版本',
+      versionAheadDetail: '本地副本（{current}）比最新发布版本（{latest}）更新。',
+      versionUnpublished: '尚未发布到 npm',
+      versionUnpublishedDetail: '没有可与此构建比较的发布版本。',
+      versionUnreachable: '无法检查更新',
+      versionUnreachableDetail: '无法连接 npm registry，请稍后重试。',
+      versionUnknown: '无法比较版本',
+      versionUnknownDetail: '已安装 {current}，最新 {latest}。',
+      versionLastChecked: '上次检查于 {time}',
+      versionCurrent: '当前版本',
+      versionLatest: '最新版本',
+      versionRelease: '查看发布',
+      versionLinkedNote: '此副本从本地文件夹链接。请更新其 git 检出以获取新版本。',
     }
 
     const STYLE = `
@@ -460,10 +501,277 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const VERSION_CSS = [
+      '.sbx-version{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:720px;margin-top:24px;padding-top:20px;border-top:.5px solid var(--dsw-alias-border-l2)}',
+      '.sbx-version__head{display:flex;align-items:center;justify-content:space-between;gap:12px}',
+      '.sbx-version__title{margin:0;font-size:13px;font-weight:600;line-height:20px;color:var(--dsw-alias-label-primary)}',
+      '.sbx-version__check{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}',
+      '.sbx-version__check:disabled{opacity:.5;cursor:default}',
+      '.sbx-version__check:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+      '.sbx-version__panel{display:flex;align-items:center;gap:12px;padding:12px 14px;border:.5px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}',
+      '.sbx-version__glyph{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 14%,transparent);color:var(--dsw-alias-state-success-primary)}',
+      '.sbx-version__glyph[data-tone="info"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);color:var(--dsw-alias-brand-primary)}',
+      '.sbx-version__glyph[data-tone="warn"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 16%,transparent);color:var(--dsw-alias-state-warn-primary)}',
+      '.sbx-version__glyph[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,transparent);color:var(--dsw-alias-state-error-primary)}',
+      '.sbx-version__text{display:grid;gap:2px;min-width:0}',
+      '.sbx-version__status{font-size:13px;font-weight:500;line-height:20px;color:var(--dsw-alias-label-primary)}',
+      '.sbx-version__sub{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary)}',
+      '.sbx-version__facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0}',
+      '.sbx-version__fact{display:grid;gap:2px}',
+      '.sbx-version__fact dt{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary)}',
+      '.sbx-version__fact dd{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
+      '.sbx-version__footer{display:grid;gap:6px}',
+      '.sbx-version__link{justify-self:start;font-size:12px;line-height:18px;color:var(--dsw-alias-brand-primary);text-decoration:none}',
+      '.sbx-version__note{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+      '.sbx-version__spinner{box-sizing:border-box;width:14px;height:14px;border:2px solid var(--dsw-alias-state-idle-primary,var(--dsw-alias-border-l2));border-top-color:var(--dsw-alias-label-primary);border-radius:50%;animation:sbx-version-spin .8s linear infinite}',
+      '@keyframes sbx-version-spin{to{transform:rotate(360deg)}}',
+      '@media (hover:hover){.sbx-version__check:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2)}.sbx-version__link:hover{text-decoration:underline}}',
+      '@media (prefers-reduced-motion:reduce){.sbx-version__spinner{animation:none}}',
+      '.sbx-version--rail{max-width:none;margin-top:0;padding-top:0;border-top:0;gap:10px}',
+    ].join('')
+
+    function pad2(value) {
+      return String(value).padStart(2, '0')
+    }
+
+    /** Local wall-clock time of a check, as 24-hour HH:MM. */
+    function formatCheckedAt(milliseconds) {
+      const date = new Date(milliseconds)
+      return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+    }
+
+    /** Fill `{name}` placeholders in one localized message. */
+    function localized(t, key, values) {
+      let message = t(key)
+      for (const name of Object.keys(values ?? {})) message = message.replace(`{${name}}`, String(values[name]))
+      return message
+    }
+
+    /** Inline refresh glyph; built when rendered so the module factory never calls h at load time. */
+    function RefreshGlyph() {
+      return h('svg', { viewBox: '0 0 16 16', width: 13, height: 13, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('path', { d: 'M13 8a5 5 0 1 1-1.5-3.6' }),
+        h('path', { d: 'M13.4 2.8v3h-3' }),
+      )
+    }
+
+    const VERSION_GLYPH_PATHS = {
+      ok: [['path', { key: 'check', d: 'M3.2 8.4l3 3 6.6-6.8' }]],
+      info: [
+        ['path', { key: 'shaft', d: 'M8 2.6v8.2' }],
+        ['path', { key: 'head', d: 'M4.8 7.6L8 10.8l3.2-3.2' }],
+        ['path', { key: 'base', d: 'M3 13.4h10' }],
+      ],
+      warn: [
+        ['path', { key: 'triangle', d: 'M8 2.4l6 10.4H2z' }],
+        ['path', { key: 'mark', d: 'M8 6.2v3.4' }],
+        ['circle', { key: 'dot', cx: 8, cy: 11.6, r: 0.6, fill: 'currentColor', stroke: 'none' }],
+      ],
+      error: [
+        ['circle', { key: 'circle', cx: 8, cy: 8, r: 5.6 }],
+        ['path', { key: 'x1', d: 'M5.8 5.8l4.4 4.4' }],
+        ['path', { key: 'x2', d: 'M10.2 5.8l-4.4 4.4' }],
+      ],
+    }
+
+    function VersionGlyph({ tone }) {
+      const paths = VERSION_GLYPH_PATHS[tone] ?? VERSION_GLYPH_PATHS.warn
+      return h('span', { className: 'sbx-version__glyph', 'data-tone': tone, 'aria-hidden': 'true' },
+        h('svg', { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          ...paths.map(([type, props]) => h(type, props))),
+      )
+    }
+
+    /**
+     * Version information on the bundle's Plugins page. The Host asks npm for
+     * the latest release; this card compares it with the running package and
+     * lets the user ask again. A linked local copy is never replaced here.
+     */
+    function VersionInformation({ t, variant }) {
+      const rail = variant === 'rail'
+      const [result, setResult] = React.useState(null)
+      const [failed, setFailed] = React.useState(false)
+      const [busy, setBusy] = React.useState(true)
+      const sequence = React.useRef(0)
+
+      async function load(refresh) {
+        const current = ++sequence.current
+        setBusy(true)
+        setFailed(false)
+        try {
+          const response = await fetch(VERSION_ENDPOINT + (refresh ? '?refresh=1' : ''), { headers: { accept: 'application/json' } })
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          const value = await response.json()
+          if (current !== sequence.current) return
+          setResult(value)
+        } catch {
+          if (current !== sequence.current) return
+          setFailed(true)
+        } finally {
+          if (current === sequence.current) setBusy(false)
+        }
+      }
+
+      React.useEffect(() => {
+        void load(false)
+        return () => { sequence.current += 1 }
+      }, [])
+
+      let tone = 'ok'
+      let title = t('versionChecking')
+      let sub = null
+      const checkedAt = result !== null && typeof result === 'object' && Number.isFinite(result.checkedAt)
+        ? formatCheckedAt(result.checkedAt)
+        : null
+      if (failed) {
+        tone = 'error'
+        title = t('versionUnreachable')
+        sub = t('versionUnreachableDetail')
+      } else if (result !== null && typeof result === 'object') {
+        if (result.status === 'update-available') {
+          tone = 'info'
+          title = localized(t, 'versionAvailable', { version: result.latest })
+          sub = checkedAt === null ? null : localized(t, 'versionLastChecked', { time: checkedAt })
+        } else if (result.status === 'ahead') {
+          tone = 'info'
+          title = t('versionAhead')
+          sub = localized(t, 'versionAheadDetail', { current: result.current, latest: result.latest })
+        } else if (result.status === 'unpublished') {
+          tone = 'warn'
+          title = t('versionUnpublished')
+          sub = t('versionUnpublishedDetail')
+        } else if (result.status === 'unknown') {
+          tone = 'warn'
+          title = t('versionUnknown')
+          sub = localized(t, 'versionUnknownDetail', { current: result.current, latest: result.latest })
+        } else if (result.status === 'unreachable') {
+          tone = 'error'
+          title = t('versionUnreachable')
+          sub = t('versionUnreachableDetail')
+        } else {
+          title = t('versionUpToDate')
+          sub = checkedAt === null ? null : localized(t, 'versionLastChecked', { time: checkedAt })
+        }
+      }
+
+      const facts = result !== null && typeof result === 'object'
+        && (rail ? typeof result.latest === 'string' : typeof result.current === 'string')
+        ? h('dl', { className: 'sbx-version__facts' },
+          rail ? null : h('div', { className: 'sbx-version__fact' }, h('dt', null, t('versionCurrent')), h('dd', null, result.current)),
+          typeof result.latest === 'string'
+            ? h('div', { className: 'sbx-version__fact' }, h('dt', null, t('versionLatest')), h('dd', null, result.latest))
+            : null,
+          )
+        : null
+      const footer = result !== null && typeof result === 'object' && result.status === 'update-available'
+        ? h('div', { className: 'sbx-version__footer' },
+          typeof result.releaseUrl === 'string'
+            ? h('a', { className: 'sbx-version__link', href: result.releaseUrl, target: '_blank', rel: 'noopener noreferrer' }, t('versionRelease'))
+            : null,
+          h('p', { className: 'sbx-version__note' }, t('versionLinkedNote')),
+          )
+        : null
+
+      return h('div', {
+        className: rail ? 'sbx-version sbx-version--rail' : 'sbx-version',
+        'data-plugin-version-check': busy && result === null ? 'checking' : failed ? 'error' : (result?.status ?? 'unknown'),
+      },
+        h('style', null, VERSION_CSS),
+        h('div', { className: 'sbx-version__head' },
+          h('h4', { className: 'sbx-version__title' }, t(rail ? 'versionRailTitle' : 'versionTitle')),
+          h('button', { type: 'button', className: 'sbx-version__check', disabled: busy, onClick: () => { void load(true) } },
+            h(RefreshGlyph),
+            h('span', null, busy ? t('versionChecking') : t('versionCheck')),
+          ),
+        ),
+        h('div', { className: 'sbx-version__panel', role: 'status', 'aria-live': 'polite' },
+          busy && result === null
+            ? h('span', { className: 'sbx-version__spinner', 'aria-hidden': 'true' })
+            : h(VersionGlyph, { tone }),
+          h('div', { className: 'sbx-version__text' },
+            h('span', { className: 'sbx-version__status' }, title),
+            sub === null ? null : h('span', { className: 'sbx-version__sub' }, sub),
+          ),
+        ),
+        facts,
+        footer,
+      )
+    }
+
+    const VERSION_RAIL_SELECTOR = `[data-plugin-detail="${PACKAGE_NAME}"] [data-package-info]`
+
+    /**
+     * The plugin page owns the right-hand version rail but declares no slot inside
+     * it. Mount the status card as the rail's last child, after the native version
+     * facts, so it stays beside the settings instead of scrolling below the form.
+     */
+    function VersionRail({ t }) {
+      const [mount, setMount] = React.useState(null)
+      React.useEffect(() => {
+        if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return undefined
+        const aside = document.querySelector(VERSION_RAIL_SELECTOR)
+        if (aside === null || typeof aside.append !== 'function') return undefined
+        const container = document.createElement('div')
+        container.className = 'sbx-version-rail'
+        container.setAttribute('data-plugin-version-rail', '')
+        aside.append(container)
+        setMount(container)
+        return () => { container.remove() }
+      }, [])
+      if (mount === null) return null
+      return ReactDOM.createPortal(h(VersionInformation, { t, variant: 'rail' }), mount)
+    }
+
+    /**
+     * The bundle Settings tab. A bundle page supplies no per-row form snapshot,
+     * so reuse the same shared config form the row page reads and render the
+     * plugin's existing editor. Row config stays registered and unchanged.
+     */
+    function SupabaseBundleConfig({ t, view, form, sharedForm }) {
+      const [snapshot, setSnapshot] = useState(() => (
+        sharedForm !== undefined && sharedForm !== null && typeof sharedForm.getSnapshot === 'function'
+          ? sharedForm.getSnapshot()
+          : undefined
+      ))
+      useEffect(() => {
+        if (sharedForm === undefined || sharedForm === null || typeof sharedForm.subscribe !== 'function') return undefined
+        const sync = () => { setSnapshot(sharedForm.getSnapshot()) }
+        sync()
+        return sharedForm.subscribe(sync)
+      }, [sharedForm])
+      if (view === 'summary') return h('span', null, t('summary'))
+      const resolved = form !== undefined
+        ? form
+        : sharedForm === undefined || sharedForm === null
+          ? undefined
+          : { state: snapshot, mutate: (ops, revision) => sharedForm.mutate(ops, revision) }
+      return h(SupabaseConfigEntry, { t, view, form: resolved })
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'supabase: settings copy')
+        const translate = typeof ctx.locale.bind === 'function' ? ctx.locale.bind(NS) : (key) => key
+        // Reuse the shared Host entry form on My Plugins -> Supabase -> Settings.
+        let sharedForm
+        const entryForm = () => {
+          if (sharedForm === undefined) {
+            const service = ctx.get('configForms')
+            sharedForm = service !== undefined && service !== null && typeof service.get === 'function'
+              ? service.get('supabase')
+              : null
+          }
+          return sharedForm
+        }
+        ctx.effect(() => ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+          name: 'plugins.bundle.settings',
+          id: 'supabase-settings',
+          order: 50,
+          locale: NS,
+        }, (props) => props?.subject?.pkg?.name === PACKAGE_NAME
+          ? h(SupabaseBundleConfig, { ...props, view: 'page', sharedForm: entryForm() })
+          : null)), 'supabase: bundle settings form')
         ctx.effect(() => ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
           name: 'plugins.row.config',
           key: ROW_KEY,
@@ -474,6 +782,14 @@ window.__ModuleLoader__.load({
           id: '@stijnus/dsh-supabase#star',
           locale: NS,
         }, SupabaseStarAction)), 'supabase: star action')
+        // Version check beside the settings for this locally linked bundle.
+        ctx.effect(() => ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+          name: 'plugins.bundle.settings',
+          id: 'supabase-version',
+          order: 60,
+          label: () => translate('versionTitle'),
+          locale: NS,
+        }, (props) => props?.subject?.pkg?.name === PACKAGE_NAME ? h(VersionRail, { t: props.t }) : null)), 'supabase: version rail')
       },
     }
   },

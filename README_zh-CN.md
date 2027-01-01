@@ -13,6 +13,7 @@
 
 一次安装即可获得 **Plugins** 页面上的 OAuth 账号、`mcp__supabase__*` 工具、两套官方技能，
 以及一个可实时编辑项目范围、只读模式、功能组、工具加载方式和技能开关的设置表单。
+同一表单也出现在插件的 **Settings** 标签页上，右侧栏显示当前构建与 npm 最新发布版本的比较。
 
 **当前版本：[npm 最新版](https://www.npmjs.com/package/@stijnus/dsh-supabase)** · [安装](#安装) · [使用](#连接与使用) · [配置](#配置) · [更新日志](CHANGELOG.md)
 
@@ -28,6 +29,10 @@
 - **设置表单** — **Plugins → Supabase → Configure Supabase** 可编辑 `projectRef`、`readOnly`、
   `features`、`toolLoading` 和 `skills`，不需要改 profile patch。修改先暂存，**Save** 写入，
   **Discard changes** 放弃；过期保存会显示冲突并提供 **Reload values** 恢复。
+- **设置标签与版本检查** — **Plugins → Supabase → Settings** 显示同一个暂存表单（共享 `supabase` 条目）。
+  右侧 **Version information** 栏在原生 Current version / Code source / Package name 事实下方增加
+  **Latest release** 卡片，与 npm 最新版本比较，并提供 **Check again**、上次检查时间，以及已是最新、
+  有更新、领先、未发布、无法连接等状态。
 - **实时设置** — 修改端点相关字段会重新注册 MCP 服务器；`toolLoading` 和 `skills` 不需要重新连接。
   如果新端点与已授权 URL 不再匹配，会显示 **Reconnect**。
 
@@ -41,8 +46,9 @@
 
 ## 环境要求
 
-- DSH `>=0.4.0-rc.1 <0.5.0-0` 的 **Web** 或 **Desktop** 配置（需要 `mcpManager`、`systemPrompt`、`skills` 和
-  `settings` 服务）。`headless` 等缺少这些服务的配置无法运行本插件。
+- DSH `>=0.4.0-rc.1 <0.5.0-0` 的 **Web** 或 **Desktop** 配置（需要 `mcpManager`、`systemPrompt`、`skills`、
+  `connection`（含 `connection:authentication`）和 `webServer` 服务，以及用于表单的 `settings`）。
+  `headless` 等缺少这些服务的配置无法运行本插件。
 - Supabase 账号和至少一个项目。
 - 运行 DSH 的电脑上的浏览器，用于 OAuth 登录。
 
@@ -105,8 +111,10 @@ OAuth 授权必须在运行 DSH 的电脑上的浏览器中完成，因为回调
 
 ## 配置
 
-打开 **Plugins → Supabase → Configure Supabase**。表单直接编辑插件的实时字段；**Save** 通过
-DSH 配置编辑器写入所有暂存修改，并以新值重新注册 Supabase MCP 服务器，无需重启 DSH。
+打开 **Plugins → Supabase → Configure Supabase**（行配置）或 **Plugins → Supabase → Settings**
+（bundle 标签页）。两者都渲染同一套共享 `supabase` 条目的表单，因此任一处的修改都按相同方式暂存、
+保存和检测冲突。表单直接编辑插件的实时字段；**Save** 通过 DSH 配置编辑器写入所有暂存修改，
+并以新值重新注册 Supabase MCP 服务器，无需重启 DSH。
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -150,9 +158,16 @@ DSH 配置编辑器写入所有暂存修改，并以新值重新注册 Supabase 
   重新注册服务器并刷新技能目录。
 - `src/url.js` 根据 `projectRef`、`readOnly`、`features` 生成端点。
 - `src/skills.js` 通过 Host 技能注册表提供 `skills/` 目录；**Supabase 技能** 设置决定是否列出候选。
-- `client.js` 是浏览器端：为 `@stijnus/dsh-supabase#supabase` 注册 `plugins.row.config` 条目，使用
-  Plugins 页面自己的表单快照与带修订版本的 `mutate`；没有自定义 HTTP 路由或独立设置后端。样式只用
-  DSH 主题 token，不导入任何 DSH 客户端包。
+ - `client.js` 是浏览器端：为 `@stijnus/dsh-supabase#supabase` 注册 `plugins.row.config` 条目，并注册
+   `plugins.bundle.settings` 条目（`supabase-settings`，order 50）；两者通过 Plugins 页面共享的
+   `configForms` 条目和带修订版本的 `mutate` 渲染同一个表单，没有独立设置后端。内置 Supabase
+   账号界面已经占用该包的 `plugins.bundle.config` 键，因此本插件不再覆盖它。它还注册 `plugins.bundle.settings`
+   （id `supabase-version`），用 `react-dom` portal 把 **Latest release** 卡片挂到页面原生
+  `[data-package-info]` 栏的最后（原生版本事实下方）；主列不渲染版本卡片。样式只用 DSH 主题
+  token，不导入任何 DSH 客户端包。
+- `lib/version-check.js` 比较语义化版本，向 npm registry（失败时回退 npmmirror）查询最新发布版本，
+  并缓存成功结果五分钟；`src/index.js` 通过仅限所有者的 `GET /supabase/version` 提供结果，
+  支持 `?refresh=1` 绕过缓存。
 - `src/locales.js` 为 Plugins 页面账号区域提供八种语言文案；`locale/` 提供插件标题和描述。
 
 插件以标准 DSH bundle（`dsh.bundle.patch`）加浏览器客户端（`dsh.client`）发布，不需要构建步骤：
@@ -181,6 +196,9 @@ Auth URL 配置请求是 [#751](https://github.com/supabase/mcp/discussions/751)
   [Supabase MCP 安全指南](https://supabase.com/docs/guides/ai-tools/mcp#security-risks)。
 - 插件不增加遥测或额外数据存储。对话直接调用官方 Supabase MCP 端点；OAuth 授权保存在 DSH 凭据
   存储的 `mcp-client/supabase` 记录中。
+- **Latest release** 卡片会在打开插件页或点击 **Check again** 时向 `registry.npmjs.org`
+  （失败时回退 `registry.npmmirror.com`）查询最新版本；成功结果缓存五分钟。不发送账号数据或
+  OAuth 令牌。
 - 退出登录只删除本地授权；禁用或卸载插件会撤回工具和技能，但保留授权供以后重装使用。
 - 捆绑技能固定为 `supabase/agent-skills` 提交
   `c9be0e931b7930f7d02126d04774d904c381e7d7`（0.1.9 版本），MIT 许可证在 `skills/LICENSE`。
@@ -196,6 +214,7 @@ Auth URL 配置请求是 [#751](https://github.com/supabase/mcp/discussions/751)
 | 连接后没有工具 | 账号徽标应为 **Connected**。工具按需加载；按需调用 `mcp__supabase__load_tools` 或让智能体使用 Supabase。 |
 | 保存后显示 **Reconnect** | 新端点与已授权 URL 不再匹配。回到 Supabase 页面选择 **Connect again**；把端点改回之前授权的 URL 会自动恢复。 |
 | **Skills Studio → Installed** 中看不到技能 | 插件提供的技能不是本地文件；请在 **Available → From plugins** 搜索 `supabase`，或在 **Configure Supabase** 确认 **Supabase 技能** 已开启。 |
+| 版本卡片显示 **Not published on npm** 或 **Couldn’t check for updates** | 卡片会把当前构建与 npm registry 比较。未发布的私有构建显示 **Not published on npm**；网络被阻断时显示无法连接状态——点击 **Check again**，或确认 Host 能访问 `registry.npmjs.org`。 |
 | 设置表单一直显示 **Loading settings…** | 确认 DSH 版本至少 `0.4.0-rc.1`、插件行正在运行，且 profile 包含 `settings` 服务。可刷新窗口或把插件行关闭再开启一次。 |
 | 保存提示设置在别处已更改 | 另一个写入者修改了同一条目。选择 **Reload values** 后重新应用修改。 |
 | 保存提示 Host 拒绝了更改 | 检查 `projectRef` 是否为 20 位小写字母/数字、功能组是否为逗号分隔的小写名称，以及是否有其他插件占用服务器名 `supabase` 或凭据键 `mcp-client/supabase`。 |
@@ -212,6 +231,10 @@ Auth URL 配置请求是 [#751](https://github.com/supabase/mcp/discussions/751)
 - 捆绑技能 frontmatter 和技能启用判断
 - Host 配置变更：tool-loading 重启、范围 URL 变更、技能开关不重新注册 MCP 服务器
 - 浏览器模块注册到 `plugins.row.config`
+ - 浏览器模块注册到 `plugins.bundle.settings`（设置表单与版本检查），且不冲突占用 `plugins.bundle.config`
+- 通过共享 `configForms` 条目复用设置，以及假右侧栏 portal 测试覆盖版本卡片状态、**Check again**
+  刷新和主列无重复卡片
+- 语义化版本比较、registry 回退、probe 缓存/刷新，以及仅限所有者的 `GET /supabase/version` 路由
 - 过期修订冲突状态和 **Reload values** 的 React 组件测试
 
 在 macOS、DSH `0.3.0-rc.4` 上完成的端到端检查：

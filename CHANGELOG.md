@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+## 0.1.5 — 2027-01-01
+
+### Added
+
+- A **Settings** tab on the plugin's **My Plugins → Supabase** page. It reuses
+  the same staged `projectRef`, `readOnly`, `features`, `toolLoading` and
+  `skills` form as the row configuration through the shared `configForms`
+  entry; the row's **Configure Supabase** page is unchanged.
+- A **Latest release** card in the right-hand **Version information** rail,
+  below the native Current version / Code source / Package name facts, with
+  **Check again**, last-checked time, Latest version, and up-to-date /
+  update-available / ahead / not-published / unreachable states, localized in
+  English and Chinese. The main column renders no version card.
+- `GET /supabase/version` on the Host (`ctx.webServer`, owner-only, GET only,
+  five-minute cache, `?refresh=1` bypass) backed by the new generic
+  `lib/version-check.js`; `lib` is now included in the published package.
+- Tests for version compare/probe/route, the bundle Settings tab reusing the
+  shared entry form, and the right-rail portal card and its states.
+
 ## 0.1.4 — 2026-12-29
 
 ### Added

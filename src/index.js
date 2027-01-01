@@ -7,19 +7,25 @@
  * @module @stijnus/dsh-supabase
  */
 
+import { readFileSync } from 'node:fs'
 import z from '@deepseek-ai/schemastery'
 import { COPY } from './locales.js'
 import { createSkillProvider } from './skills.js'
 import { buildServerUrl } from './url.js'
+import { createVersionProbe } from '../lib/version-check.js'
 
 /** Cordis plugin name; matches the row id in cordis.patch.yml. */
 export const name = 'supabase'
 /** Host services this plugin needs; a profile without them reports the missing name. */
-export const inject = ['mcpManager', 'systemPrompt', 'skills']
+export const inject = ['mcpManager', 'systemPrompt', 'skills', 'connection', 'connection:authentication', 'webServer']
 
-const PACKAGE_NAME = '@stijnus/dsh-supabase'
+const PACKAGE_JSON = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const PACKAGE_NAME = PACKAGE_JSON.name
 const SERVER_NAME = 'supabase'
 const CREDENTIAL_KEY = 'mcp-client/supabase'
+/** Same-origin endpoint that reports the latest npm release for this plugin. */
+const VERSION_ENDPOINT = '/supabase/version'
+const REPOSITORY_URL = 'https://github.com/Stijnus/dsh-supabase'
 const AUTH_UPSTREAM_DISCUSSION = 'https://github.com/supabase/mcp/discussions/756'
 const GUIDANCE = 'Tools named `mcp__supabase__*` come from the Supabase plugin. In user-facing replies, call it the Supabase plugin (Supabase 插件 in Chinese), not MCP.'
   + ' If no `mcp__supabase__*` tool appears in your tool list, Supabase is not connected yet; ask the user to connect it on the Supabase plugin page in Plugins.'
@@ -101,4 +107,64 @@ export function apply(ctx, config) {
   ctx.inject(['settings'], (scope) => {
     scope.effect(() => scope.settings.configure({ auto: false }, ctx.fiber), 'supabase: custom settings page')
   })
+  // The linked copy still gets a version check in the plugin page's right rail:
+  // the native rail only lists releases for registry-installed bundles.
+  const versionProbe = createVersionProbe({
+    name: PACKAGE_NAME,
+    current: PACKAGE_JSON.version,
+    repository: REPOSITORY_URL,
+  })
+  ctx.effect(
+    () => ctx.webServer.register({
+      kind: 'exact',
+      path: VERSION_ENDPOINT,
+      handler: (request, response) => serveVersion(ctx, versionProbe, request, response),
+    }),
+    'supabase: version check',
+  )
+}
+
+/**
+ * Report the latest npm release beside the running version for a linked copy.
+ * The probe caches a successful answer for five minutes; `?refresh=1` (Check
+ * again) asks the registry again. Registry failures become a status value so
+ * the Plugins page can show a retryable message instead of an HTTP error.
+ */
+async function serveVersion(ctx, probe, request, response) {
+  const rejection = ownerRejection(ctx, request)
+  if (rejection) return respond(response, rejection.status, { reason: rejection.error })
+  if (request.method !== 'GET') return respond(response, 405, { reason: 'method-not-allowed' })
+  const url = new URL(request.url ?? VERSION_ENDPOINT, 'http://localhost')
+  try {
+    return respond(response, 200, await probe(url.searchParams.get('refresh') === '1'))
+  } catch {
+    return respond(response, 200, {
+      name: PACKAGE_NAME,
+      current: PACKAGE_JSON.version,
+      latest: null,
+      status: 'unreachable',
+      registry: null,
+      npmUrl: `https://www.npmjs.com/package/${PACKAGE_NAME}`,
+      releaseUrl: `${REPOSITORY_URL}/releases/latest`,
+      checkedAt: Date.now(),
+    })
+  }
+}
+
+function ownerRejection(ctx, request) {
+  const admission = ctx.connection.admit(request)
+  if ('rejection' in admission) {
+    return { status: admission.rejection, error: admission.rejection === 401 ? 'unauthorized' : 'forbidden' }
+  }
+  if (admission.peer.principal.kind !== 'owner') return { status: 403, error: 'forbidden' }
+  return null
+}
+
+function respond(response, status, payload) {
+  if (response.writableEnded || response.headersSent === true) return
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  })
+  response.end(JSON.stringify(payload))
 }

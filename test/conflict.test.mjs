@@ -16,9 +16,11 @@ function loadSettingsComponent() {
   runInNewContext(SOURCE, {
     window: { __ModuleLoader__: { load: (value) => { definition = value } } },
   })
+  const reactDom = { createPortal: () => null }
   const plugin = definition.factory((name) => {
-    assert.equal(name, 'react')
-    return React
+    if (name === 'react') return React
+    if (name === 'react-dom') return reactDom
+    throw new Error(`Unexpected module ${name}`)
   })
   let component
   let dictionaries

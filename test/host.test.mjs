@@ -44,6 +44,13 @@ function harness(values) {
         return () => {}
       },
     },
+    connection: { admit: () => ({ peer: { principal: { kind: 'owner' } } }) },
+    webServer: {
+      register({ path }) {
+        handlers.set(`route:${path}`, () => {})
+        return () => { handlers.delete(`route:${path}`) }
+      },
+    },
     inject() {},
   }
   apply(ctx, configOf(values))

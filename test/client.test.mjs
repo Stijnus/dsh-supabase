@@ -15,7 +15,7 @@ function loadClientDefinition() {
   return definition
 }
 
-test('client module registers the row settings form and the plugin page star action', () => {
+test('client module registers the bundle settings, row settings, version rail and star action', () => {
   const definition = loadClientDefinition()
   assert.equal(definition.id, '@stijnus/dsh-supabase')
 
@@ -26,13 +26,16 @@ test('client module registers the row settings form and the plugin page star act
     useRef: () => ({ current: null }),
     useState: () => [null, () => {}],
   }
+  const reactDom = { createPortal: () => null }
   const plugin = definition.factory((name) => {
-    assert.equal(name, 'react')
-    return react
+    if (name === 'react') return react
+    if (name === 'react-dom') return reactDom
+    throw new Error(`Unexpected module ${name}`)
   })
   assert.deepEqual([...plugin.inject].sort(), ['locale', 'slots'])
 
   const registrations = {}
+  const slotEntries = []
   const injections = []
   let localeRegistration
   let effects = 0
@@ -55,22 +58,43 @@ test('client module registers the row settings form and the plugin page star act
       },
       register(options, component) {
         registrations[options.name] = { options, component }
+        slotEntries.push({ options, component })
         return () => {}
       },
     },
   }
   plugin.apply(ctx)
 
-  assert.equal(effects, 3)
+  assert.equal(effects, 5)
   assert.equal(localeRegistration.namespace, 'supabasePlugin')
   assert.equal(typeof localeRegistration.dictionaries.en.projectRef, 'string')
   assert.equal(typeof localeRegistration.dictionaries.zh.projectRef, 'string')
-  assert.deepEqual(injections.sort(), ['plugins.detail.actions', 'plugins.row.config'])
+  assert.equal(typeof localeRegistration.dictionaries.en.versionRailTitle, 'string')
+  assert.equal(typeof localeRegistration.dictionaries.zh.versionRailTitle, 'string')
+  assert.deepEqual(injections.sort(), [
+    'plugins.bundle.settings',
+    'plugins.bundle.settings',
+    'plugins.detail.actions',
+    'plugins.row.config',
+  ])
+
+  assert.equal(registrations['plugins.bundle.config'], undefined, 'never shadows the built-in Supabase account config')
+  const settingsEntries = slotEntries.filter((entry) => entry.options.name === 'plugins.bundle.settings')
+  assert.equal(settingsEntries.length, 2)
+  const settingsRegistration = settingsEntries.find((entry) => entry.options.id === 'supabase-settings')
+  assert.equal(settingsRegistration.options.locale, 'supabasePlugin')
+  assert.equal(settingsRegistration.options.order, 50)
+  assert.equal(typeof settingsRegistration.component, 'function')
 
   const formRegistration = registrations['plugins.row.config']
   assert.equal(formRegistration.options.key, '@stijnus/dsh-supabase#supabase')
   assert.equal(formRegistration.options.locale, 'supabasePlugin')
   assert.equal(typeof formRegistration.component, 'function')
+
+  const versionRegistration = settingsEntries.find((entry) => entry.options.id === 'supabase-version')
+  assert.equal(versionRegistration.options.locale, 'supabasePlugin')
+  assert.equal(typeof versionRegistration.component, 'function')
+  assert.equal(versionRegistration.options.label(), 'versionTitle')
 
   const starRegistration = registrations['plugins.detail.actions']
   assert.equal(starRegistration.options.id, '@stijnus/dsh-supabase#star')

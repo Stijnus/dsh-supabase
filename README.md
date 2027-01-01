@@ -15,6 +15,8 @@ and its two official agent skills.
 One install adds an OAuth-backed account on the plugin's page in **Plugins**,
 the `mcp__supabase__*` tools, both official skills, and a live settings form for
 project scope, read-only mode, feature groups, tool loading and the skills switch.
+The same form is available on the plugin's **Settings** tab, and the right-hand
+rail shows whether this build matches the latest npm release.
 
 **Current release: [latest on npm](https://www.npmjs.com/package/@stijnus/dsh-supabase)** · [Install](#install) · [Usage](#connect) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
 
@@ -37,6 +39,13 @@ project scope, read-only mode, feature groups, tool loading and the skills switc
   touching the profile patch. Edits are staged; **Save** writes them, **Discard
   changes** resets the draft, and a stale save becomes a clear conflict with a
   **Reload values** recovery.
+- **Settings tab and version check** — **Plugins → Supabase → Settings** shows
+  the same staged form for the bundle, reading and writing the same shared
+  `supabase` entry. In the right-hand **Version information** rail, below the
+  native Current version / Code source / Package name facts, a **Latest release**
+  card compares this build with the latest npm release and offers **Check again**,
+  the last-checked time, and up-to-date, update-available, ahead, not-published
+  and unreachable states.
 - **Live settings** — saving reconfigures the running plugin. Endpoint-changing
   fields re-register the MCP server; `toolLoading` and `skills` do not need a
   reconnect. A change that no longer matches the saved OAuth grant shows
@@ -53,9 +62,10 @@ connected.
 
 ## Requirements
 
-- DSH `>=0.4.0-rc.1 <0.5.0-0` in the **Web** or **Desktop** composition: the `mcpManager`,
-  `systemPrompt`, `skills` and `settings` services. A profile without them, such
-  as `headless`, cannot run this plugin.
+- DSH `>=0.4.0-rc.1 <0.5.0-0` in the **Web** or **Desktop** composition: the
+  `mcpManager`, `systemPrompt`, `skills`, `connection` (with
+  `connection:authentication`) and `webServer` services, plus `settings` for the
+  form. A profile without them, such as `headless`, cannot run this plugin.
 - A Supabase account and at least one project.
 - A browser on the computer running DSH for the OAuth sign-in.
 
@@ -131,10 +141,12 @@ tools and skills but keeps the saved grant, so reinstalling reuses it.
 
 ## Configuration
 
-Open **Plugins → Supabase → Configure Supabase**. The form edits the plugin's
-live fields; **Save** writes every staged change through DSH's configuration
-editor, and the Supabase MCP server is re-registered from the new values without
-restarting DSH.
+Open **Plugins → Supabase → Configure Supabase** (row configuration) or
+**Plugins → Supabase → Settings** (bundle tab). Both render the same form over
+the same shared `supabase` entry, so edits from either place are staged, saved
+and conflict-checked identically. The form edits the plugin's live fields;
+**Save** writes every staged change through DSH's configuration editor, and the
+Supabase MCP server is re-registered from the new values without restarting DSH.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -192,11 +204,21 @@ reconnect.
 - `src/url.js` builds the endpoint from `projectRef`, `readOnly` and `features`.
 - `src/skills.js` serves the vendored `skills/` directory through the Host skill
   registry. The **Supabase skills** setting decides whether candidates are listed.
-- `client.js` is the browser half. It registers a `plugins.row.config` entry for
-  `@stijnus/dsh-supabase#supabase` and uses the Plugins page's own form snapshot
-  and revision-fenced `mutate`; there is no custom HTTP route and no separate
-  settings backend. Its styles use DSH theme tokens and it imports no DSH client
-  package.
+ - `client.js` is the browser half. It registers a `plugins.row.config` entry for
+   `@stijnus/dsh-supabase#supabase` and a `plugins.bundle.settings` entry
+   (`supabase-settings`, order 50) that renders the same form over the Plugins
+   page's shared `configForms` entry and its revision-fenced `mutate`, with no
+   separate settings backend. The built-in Supabase account UI already owns the
+   `plugins.bundle.config` key for this package, so the plugin must not shadow
+   it. It also registers `plugins.bundle.settings` id `supabase-version`,
+   which mounts the **Latest release** card as the last child of the page's
+  native `[data-package-info]` rail through a `react-dom` portal; the main
+  column renders no version card. Its styles use DSH theme tokens and it
+  imports no DSH client package.
+- `lib/version-check.js` compares semantic versions, asks the npm registry
+  (then the npmmirror fallback) for the latest release, and caches successful
+  answers for five minutes; `src/index.js` serves it at `GET /supabase/version`
+  with owner-only admission and `?refresh=1` bypass.
 - `src/locales.js` carries the Plugins page account copy in the eight shipped
   languages; `locale/` carries the plugin title and description.
 
@@ -232,6 +254,10 @@ provider before email templates can be customised
 - The plugin adds no telemetry and no extra data store. Conversations call the
   official Supabase MCP endpoint directly; the OAuth grant lives in DSH's
   credentials store under `mcp-client/supabase`.
+- The **Latest release** card asks `registry.npmjs.org` (falling back to
+  `registry.npmmirror.com`) for the latest version when the plugin page opens or
+  **Check again** is pressed; successful answers are cached for five minutes. It
+  sends no account data and no OAuth token.
 - Signing out deletes the local grant only. Disabling or uninstalling the plugin
   withdraws the tools and skills but keeps the grant for a later reinstall.
 - The bundled skills are a pinned copy of `supabase/agent-skills` at commit
@@ -251,6 +277,7 @@ provider before email templates can be customised
 | Tools missing after connecting | The account badge should read **Connected**. Tool loading is on demand; call `mcp__supabase__load_tools` for the tool you need or ask the agent to use Supabase. |
 | Badge reads **Reconnect** after saving | The new endpoint no longer matches the authorized URL. Return to the Supabase page and choose **Connect again**. Reverting the endpoint to the previously authorized URL reconnects automatically. |
 | Skills do not appear in **Skills Studio → Installed** | Plugin-provided skills are not files in a local root. Look under **Available → From plugins** (search `supabase`), or check that **Supabase skills** is on in **Configure Supabase**. |
+| Version card says **Not published on npm** or **Couldn’t check for updates** | The card compares this build with the npm registry. A private build shows **Not published on npm**; a blocked network shows the unreachable state — try **Check again**, or confirm the Host can reach `registry.npmjs.org`. |
 | Settings form says **Loading settings…** forever | Confirm the DSH version is at least `0.4.0-rc.1`, the row is running, and the profile has the `settings` service. Reload the window or turn the plugin row off and on once. |
 | Saving says settings changed elsewhere | Another writer changed the same entry. Choose **Reload values**, then reapply your change. |
 | Save says the host refused the change | Check `projectRef` is 20 lowercase letters/digits, feature groups are comma-separated lowercase names, and no other plugin uses the server name `supabase` or credential key `mcp-client/supabase`. |
@@ -268,6 +295,13 @@ provider before email templates can be customised
 - Host config change handling: tool-loading restart, scope URL change, skills
   toggle not re-registering the MCP server
 - browser module registration into `plugins.row.config`
+ - browser module registration into `plugins.bundle.settings` (settings form and
+   version check) and absence of a conflicting `plugins.bundle.config` key
+- settings reuse through the shared `configForms` entry, and a fake-rail portal
+  test for the version card's states, **Check again** refresh, and absent main-
+  column duplicate
+- semver compare, registry fallback, probe cache/refresh, and the owner-only
+  `GET /supabase/version` route
 - React component test for the stale-revision conflict state and **Reload values**
 
 End-to-end checks performed against DSH `0.3.0-rc.4` on macOS:
